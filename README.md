@@ -1,4 +1,4 @@
-# capturing-project-screenshots
+# app-shots
 
 An agent skill for extracting genuine, compiled app screenshots and core feature screens into showcase PNGs from a GitHub repository, release APK, Android/KMP/Flutter/web project, or PR capture.
 
