@@ -1,6 +1,6 @@
 # app-shots
 
-An agent skill for extracting genuine, compiled app screenshots and core feature screens into showcase PNGs from a GitHub repository, release APK, Android/KMP/Flutter/web project, or PR capture.
+An agent skill for extracting genuine, compiled app screenshots and core feature screens into showcase PNGs from a GitHub repository, release APK, Android, KMP, Flutter, React Native, or web project, or PR capture.
 
 ## Overview
 
@@ -14,10 +14,13 @@ This skill enforces strict authenticity rules for portfolio media:
 ## Repository Structure
 
 ```text
-capturing-project-screenshots/
+app-shots/
 ├── SKILL.md                               # Core skill instructions and workflow
 └── references/
-    └── android-flutter-capture.md         # Windows PowerShell, Android/KMP, Flutter, and PNG verification reference
+    ├── android-flutter-capture.md         # Android & Flutter (PowerShell, Emulator, ADB, PNG verification)
+    ├── kmp-capture.md                     # Kotlin Multiplatform / Compose Multiplatform (Android & Desktop JVM)
+    ├── react-native-capture.md            # React Native & Expo (standalone bundle, Metro, LogBox)
+    └── web-capture.md                     # Web apps (Playwright, viewports, hydration, dark mode)
 ```
 
 ## License

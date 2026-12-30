@@ -1,6 +1,6 @@
 ---
 name: capturing-project-screenshots
-description: Use when adding a new project to the portfolio or extracting real app screens and core features into showcase screenshot PNGs from a GitHub repo, release APK, Android/KMP/Flutter/web project, or PR capture.
+description: Use when adding a new project to the portfolio or extracting real app screens and core features into showcase screenshot PNGs from a GitHub repo, release APK, Android, KMP, Flutter, React Native, or web project, or PR capture.
 ---
 
 # Capturing Project Screenshots
@@ -31,12 +31,17 @@ Try sources in order; stop at the first authentic path that produces 4 clean scr
 
 1. **Pre-built Release APK / live web deployment** — Download via `gh release download --pattern "*.apk"` (or capture a live web app in the browser).
 2. **Isolated temp source build outside the repo** (`D:\Temp\portfolio-capture\<id>`) —
-   - **Android / KMP**: Add a temporary exported `ShowcaseActivity` rendering real unmodified screens or `@Preview` composables with fake local state (no backend keys needed).
+   - **Android / KMP**: Add a temporary exported `ShowcaseActivity` rendering real unmodified screens or `@Preview` composables with fake local state (no backend keys needed). For KMP with a Desktop JVM target, you can also render screens offscreen via Compose Desktop `ImageComposeScene`.
    - **Flutter**: Build once with `-t lib/showcase_main.dart` using a `PageView` of real unmodified screens/widgets and safe-area swipes (never rebuild 4 separate APKs).
-   - **Web**: Run the local dev server in the temp clone and capture real rendered views.
+   - **React Native / Expo**: Add a temp `ShowcaseRoot.tsx` wrapping 4 unmodified screens with `LogBox.ignoreAllLogs()` and build a single debug APK (standalone JS bundle or Metro + `adb reverse`), or capture Expo web if web is genuinely supported.
+   - **Web (React, Next.js, Vue, Svelte, Vite, Astro)**: Run the local dev/preview server in the temp clone and capture real rendered views via Playwright (waiting for fonts, images, and hydration).
 3. **Authentic real-device PR / issue captures** — Only genuine phone/simulator screenshots (never concept renders). Check for teammate PII (emails, phones, tokens); re-encode mislabeled JPEGs to true PNG.
 
-For exact Windows PowerShell 5.1, `JAVA_HOME`, Android Emulator, AOT-compile, Gradle RAM hygiene, Flutter headless fixes, and PNG verification commands, read [references/android-flutter-capture.md](./references/android-flutter-capture.md).
+Platform-specific runbooks:
+- **Android & Flutter (Windows PowerShell, Emulator, ADB, PNG checks):** [references/android-flutter-capture.md](./references/android-flutter-capture.md)
+- **KMP / Compose Multiplatform (Android target, Desktop `ImageComposeScene`, Koin/Resources):** [references/kmp-capture.md](./references/kmp-capture.md)
+- **React Native & Expo (Standalone bundle, Metro, LogBox, Reanimated):** [references/react-native-capture.md](./references/react-native-capture.md)
+- **Web (Playwright, viewports, hydration, fonts, dark mode, API mocking):** [references/web-capture.md](./references/web-capture.md)
 
 ## Rationalization Table
 
