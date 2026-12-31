@@ -6,13 +6,14 @@ Exact patterns and troubleshooting for capturing genuine compiled screenshots fr
 
 KMP projects often ship multiple targets. Pick the cleanest one that compiles on your host:
 
-1. **Android target (`androidApp` or `composeApp/src/androidMain`)** — Best for mobile-first UI (status bar, Material3, native navigation). Reuse the Android emulator + `ShowcaseActivity` workflow in [android-flutter-capture.md](./android-flutter-capture.md).
+1. **Android target (`androidApp` or `composeApp/src/androidMain`)** — Best for mobile-first UI (status bar, Material3, native navigation). Reuse the Android emulator + `ShowcaseActivity` workflow in [android-capture.md](./android-capture.md).
 2. **Desktop JVM target (`desktopMain` / `jvmMain`)** — Fastest on Windows/macOS/Linux when you want zero emulator overhead. Render unmodified `@Composable` screens offscreen with Compose Desktop's `ImageComposeScene` directly to PNG, or run `./gradlew :composeApp:run`.
 3. **Web target (`wasmJsMain` / `jsMain`)** — Run `./gradlew :composeApp:wasmJsBrowserDevelopmentRun` and capture via Playwright (see [web-capture.md](./web-capture.md)).
+4. **iOS target (`iosMain` / `iosApp`)** — Only on a macOS host with Xcode and an iOS Simulator available; see [ios-capture.md](./ios-capture.md).
 
 ## 2. Android Target (`composeApp` / `androidApp`)
 
-- Pin `JAVA_HOME` to JDK 21 and keep the clone in `D:\Temp\portfolio-capture\<id>`.
+- Pin `JAVA_HOME` to a compatible JDK (commonly JDK 17 or 21) and keep the clone in `<temp-capture-dir>/<id>`.
 - Add a temp-clone `ShowcaseActivity` in `androidMain` (`android:exported="true"`) that calls the shared `commonMain` composables directly with deterministic fake state:
 
 ```kotlin
@@ -37,8 +38,8 @@ class ShowcaseActivity : ComponentActivity() {
 - Build with `--no-daemon`, stop Gradle immediately after, AOT-compile with `cmd package compile -m speed-profile -f <pkg>`, and capture each screen with `am force-stop` between launches:
 
 ```powershell
-cd "D:\Temp\portfolio-capture\<id>"
-.\gradlew.bat :composeApp:assembleDebug --no-daemon
+cd "<temp-capture-dir>\<id>"
+.\gradlew.bat :composeApp:assembleDebug --no-daemon   # macOS/Linux: ./gradlew
 .\gradlew.bat --stop
 ```
 
@@ -53,7 +54,7 @@ import androidx.compose.ui.unit.Density
 import java.io.File
 
 fun main() {
-    val outDir = File("D:/Temp/portfolio-capture/kmp-caps").apply { mkdirs() }
+    val outDir = File("<temp-capture-dir>/kmp-caps").apply { mkdirs() }
     val screens = mapOf(
         "1" to @Composable { HomeScreen(FakeShowcaseData.home) },
         "2" to @Composable { AnalyticsScreen(FakeShowcaseData.analytics) },
@@ -85,5 +86,5 @@ fun main() {
 | `MissingResourceException` for `Res.drawable` / `Res.string` | Compose Resources task did not run or resources accessed before init | Run `:composeApp:generateComposeResClass` / build via Gradle (`assembleDebug` or `desktopRun`) rather than standalone `kotlinc` |
 | Koin `NoBeanDefFoundException` on launch | `startKoin` bypassed by `ShowcaseActivity` | Call `startKoin { modules(fakeShowcaseModule) }` once in `ShowcaseActivity` (guard with `GlobalContext.getOrNull() == null`) |
 | `expect`/`actual` SQLDelight or Ktor crash | Native driver or live backend missing | Bind in-memory fake repositories in the temp showcase DI module instead of hitting live network/DB |
-| iOS-only `iosMain` project on Windows | Xcode / Swift toolchain unavailable on Windows | Check GitHub Releases, PRs, and CI artifacts for real device captures; if none exist, **STOP** and ask the user |
-| Out-of-memory during Kotlin/Gradle build | Multiple daemons or parallel tasks on 16 GB host | Pass `--no-daemon -Dorg.gradle.jvmargs="-Xmx4g"` and run `.\gradlew.bat --stop` after the build |
+| iOS-only `iosMain` project on a non-macOS host | Xcode / Swift toolchain unavailable | Check GitHub Releases, PRs, and CI artifacts for real device captures; if none exist, **STOP** and ask the user |
+| Out-of-memory during Kotlin/Gradle build | Multiple daemons or parallel tasks on memory-constrained hosts | Pass `--no-daemon -Dorg.gradle.jvmargs="-Xmx4g"` and stop Gradle after the build |

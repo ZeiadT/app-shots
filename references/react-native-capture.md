@@ -7,14 +7,15 @@ Exact commands and fixes for capturing genuine compiled screenshots from React N
 1. **Pre-built Release APK / Expo web deployment** — Download the APK from GitHub Releases or capture the live web build if the app supports `react-native-web`.
 2. **Expo Web (only if the app genuinely supports web)** — Run `npx expo start --web` in the temp clone and capture at mobile viewport (`390x844`, `deviceScaleFactor: 2`) using [web-capture.md](./web-capture.md). Skip if native-only modules crash on web.
 3. **Android Emulator Debug Build (Bare RN or Expo)** — Most reliable for native modules, Reanimated, Gesture Handler, and native navigation.
+4. **iOS Simulator Build (macOS + Xcode only)** — See [ios-capture.md](./ios-capture.md) only if the current machine can build and run iOS projects.
 
 ## 2. Isolated Workspace & Showcase Harness
 
-Clone into `D:\Temp\portfolio-capture\<id>` and install dependencies:
+Clone into `<temp-capture-dir>/<id>` and install dependencies:
 
 ```powershell
-git clone --depth 1 <repo-url> "D:\Temp\portfolio-capture\<id>"
-cd "D:\Temp\portfolio-capture\<id>"
+git clone --depth 1 <repo-url> "<temp-capture-dir>\<id>"
+cd "<temp-capture-dir>\<id>"
 npm ci
 ```
 
@@ -70,7 +71,7 @@ New-Item -ItemType Directory -Force -Path "android\app\src\main\assets" | Out-Nu
 npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res
 
 cd android
-.\gradlew.bat assembleDebug --no-daemon
+.\gradlew.bat assembleDebug --no-daemon   # macOS/Linux: ./gradlew
 .\gradlew.bat --stop
 ```
 
@@ -79,24 +80,24 @@ cd android
 If running with Metro in dev mode:
 
 ```powershell
-$adb = "D:\AndroidSdk\platform-tools\adb.exe"
+$adb = "$env:ANDROID_HOME\platform-tools\adb.exe"   # macOS/Linux: adb
 & $adb -s emulator-5554 reverse tcp:8081 tcp:8081
 npx react-native start --port 8081
 ```
 
 ## 4. Capturing Screens via ADB
 
-Reuse the emulator rules from [android-flutter-capture.md](./android-flutter-capture.md) (always capture to `/sdcard/cap.png` and `adb pull`, never redirect `exec-out` in PowerShell 5.1):
+Reuse the emulator rules from [android-capture.md](./android-capture.md) (always capture to `/sdcard/cap.png` and `adb pull`, never redirect `exec-out` in PowerShell 5.1):
 
 ```powershell
-$adb = "D:\AndroidSdk\platform-tools\adb.exe"
+$adb = "$env:ANDROID_HOME\platform-tools\adb.exe"   # macOS/Linux: adb
 & $adb -s emulator-5554 install -r "android\app\build\outputs\apk\debug\app-debug.apk"
 & $adb -s emulator-5554 shell am start -W -n "<applicationId>/.MainActivity"
 Start-Sleep -Seconds 5
 
 for ($i = 1; $i -le 4; $i++) {
   & $adb -s emulator-5554 shell screencap -p /sdcard/cap.png
-  & $adb -s emulator-5554 pull /sdcard/cap.png "D:\Temp\portfolio-capture\<id>-caps\screen-$i.png"
+  & $adb -s emulator-5554 pull /sdcard/cap.png "<temp-capture-dir>\<id>-caps\screen-$i.png"
   # Tap top-right hidden trigger (adjust X to device width - 10, e.g. 1070 on 1080p)
   & $adb -s emulator-5554 shell input tap 1070 10
   Start-Sleep -Seconds 2
@@ -111,5 +112,5 @@ for ($i = 1; $i -le 4; $i++) {
 | YellowBox / LogBox banner at bottom of screenshot | Dev mode warnings enabled | Call `LogBox.ignoreAllLogs()` at top of `ShowcaseRoot.tsx` |
 | `expo-router` redirects to login screen | Auth guard in `_layout.tsx` | Mock the auth context/hook in the temp clone to return a signed-in demo user (no real PII) |
 | Blank white screen with Reanimated / Gesture Handler | Missing `GestureHandlerRootView` or Babel plugin | Keep `import 'react-native-gesture-handler'` at top of `index.js` and wrap root in `<GestureHandlerRootView style={{ flex: 1 }}>` |
-| `java.lang.OutOfMemoryError` in Gradle | Hermes + CMake + Gradle on 16 GB host | Add `org.gradle.jvmargs=-Xmx4g` and `reactNativeArchitectures=x86_64` in temp `android/gradle.properties` (matches x86_64 emulator, cuts build time & RAM) |
+| `java.lang.OutOfMemoryError` in Gradle | Hermes + CMake + Gradle on memory-constrained hosts | Add `org.gradle.jvmargs=-Xmx4g` and `reactNativeArchitectures=x86_64` (or `arm64-v8a` on Apple Silicon emulators) in temp `android/gradle.properties` |
 | Vector icons (`react-native-vector-icons`) render as `[?]` | Font files not linked in standalone bundle | Ensure `apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"` is present in `android/app/build.gradle` |

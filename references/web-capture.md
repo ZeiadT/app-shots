@@ -5,11 +5,11 @@ Exact patterns for capturing genuine rendered screenshots of web applications us
 ## 1. Choose the Capture Source
 
 1. **Live Production / Staging URL** — Fastest and highest fidelity if publicly accessible without login walls or CAPTCHAs.
-2. **Isolated Temp Clone Local Server** — Clone to `D:\Temp\portfolio-capture\<id>`, install dependencies, and run the real dev or production preview server:
+2. **Isolated Temp Clone Local Server** — Clone to `<temp-capture-dir>/<id>`, install dependencies, and run the real dev or production preview server:
 
-```powershell
-git clone --depth 1 <repo-url> "D:\Temp\portfolio-capture\<id>"
-cd "D:\Temp\portfolio-capture\<id>"
+```bash
+git clone --depth 1 <repo-url> "<temp-capture-dir>/<id>"
+cd "<temp-capture-dir>/<id>"
 npm ci
 # Prefer production preview when fast, otherwise dev server:
 npm run dev
@@ -27,7 +27,7 @@ Match the target portfolio layout consistently across all 4 shots:
 
 ## 3. Playwright Capture Script Pattern
 
-Run a temporary capture script outside the target repo (e.g., `D:\Temp\portfolio-capture\capture-web.mjs`) so the app renders unmodified in real Chromium:
+Run a temporary capture script outside the target repo (e.g., `<temp-capture-dir>/capture-web.mjs`) so the app renders unmodified in real Chromium:
 
 ```js
 import { chromium } from 'playwright';
@@ -35,7 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const OUT_DIR = process.env.OUT_DIR || 'D:/Temp/portfolio-capture/web-caps';
+const OUT_DIR = process.env.OUT_DIR || '<temp-capture-dir>/web-caps';
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 const SHOTS = [
